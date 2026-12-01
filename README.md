@@ -261,3 +261,7 @@ The 34 automated tests cover preserving subtitle quantities, deduplicating rolli
 Original code and skill documentation are released under the [MIT License](LICENSE), © 2026 [cloudwallker](https://github.com/cloudwallker). The example video frame and author watermark belong to their original creator; the [source video](https://www.bilibili.com/video/BV13p411d7oQ/) remains attributed and is not relicensed under MIT. Third-party dependencies and user-provided materials retain their respective rights and licenses.
 
 <div align="right"><a href="#readme-top">↑ Back to top</a></div>
+
+## Command-line usage
+
+Run `python scripts/render_recipe.py recipe.json --evidence evidence.json --markdown` to print the validated recipe to stdout without rendering an image or selecting a font.
