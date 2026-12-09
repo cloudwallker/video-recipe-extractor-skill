@@ -263,3 +263,9 @@ python -m unittest discover -s tests -v
 原创代码和技能文档采用 [MIT 许可证](LICENSE)，© 2026 [cloudwallker](https://github.com/cloudwallker)。示例中的视频画面及作者水印归原作者所有，保留[原视频来源](https://www.bilibili.com/video/BV13p411d7oQ/)，不纳入本项目的 MIT 授权。第三方依赖及用户提供的素材仍遵循各自的权利与许可。
 
 <div align="right"><a href="#readme-top">↑ 回到顶部</a></div>
+
+按关键词定位菜谱步骤的原始字幕、证据编号和时间戳。时长单位为秒。
+
+```console
+python scripts/prepare_video.py captions captions.srt --duration 120 --query salt
+```
