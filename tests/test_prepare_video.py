@@ -59,6 +59,17 @@ class ScriptTests(TestHelpers, unittest.TestCase):
         self.assertIsInstance(data["dependencies"]["faster_whisper"], bool)
         self.assertNotIn(str(Path(sys.executable).parent), result.stdout)
 
+    def test_caption_search_preserves_evidence_ids_and_timestamps(self):
+        file = self.subtitles("1\n00:00:00,000 --> 00:00:01,000\nChop\n\n"
+                              "2\n00:00:01,000 --> 00:00:02,000\nAdd SALT\n", "sample.srt")
+        command = ("captions", file, "--duration", "2")
+        result = self.cli(*command, "--query", "salt")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = json.loads(result.stdout)["segments"]
+        self.assertEqual([(r["id"], r["start"], r["text"]) for r in rows], [("s002", 1.0, "Add SALT")])
+        self.assertEqual(json.loads(self.cli(*command, "--query", "pepper").stdout)["segments"], [])
+        self.assertNotEqual(self.cli("captions", file, "--duration", "nan").returncode, 0)
+
     def test_srt_preserves_timestamps_and_removes_html(self):
         target = self.subtitles("1\n00:00:00,125 --> 00:00:01,250\n<b>切成小块</b> &amp; 拌匀\n",
                                 "captions.srt")

@@ -178,6 +178,18 @@ def parse_subtitles(path, duration):
     return segments
 
 
+def captions(subtitles, duration, query=None):
+    if not math.isfinite(duration) or duration <= 0:
+        raise ValueError("视频时长须为有限正数。")
+    segments = parse_subtitles(subtitles, duration)
+    if query is not None:
+        keyword = query.strip().casefold()
+        if not keyword:
+            raise ValueError("搜索词不能为空。")
+        segments = [row for row in segments if keyword in row["text"].casefold()]
+    return {"segments": segments}
+
+
 def frame_times(duration, interval=10, max_frames=24, at=None):
     if (not math.isfinite(duration) or duration <= 0 or not math.isfinite(interval)
             or interval <= 0 or max_frames < 1 or not math.isfinite(duration / interval)):
@@ -327,6 +339,10 @@ def main(argv=None):
     parser = SafeArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check", help="检查依赖，输出 JSON")
+    reader = commands.add_parser("captions", help="按关键词查找字幕证据和原始时间戳")
+    reader.add_argument("subtitles", type=Path)
+    reader.add_argument("--duration", type=float, required=True, help="原视频时长，单位秒")
+    reader.add_argument("--query", help="忽略大小写的字幕片段关键词")
     downloader = commands.add_parser("fetch", help="下载单个公开视频及独立字幕，不读取浏览器会话")
     downloader.add_argument("url")
     downloader.add_argument("--out-dir", required=True, type=Path)
@@ -343,7 +359,7 @@ def main(argv=None):
     try:
         args = vars(parser.parse_args(argv))
         command = args.pop("command")
-        result = {"check": check, "fetch": fetch, "prepare": prepare}[command](**args)
+        result = {"check": check, "fetch": fetch, "prepare": prepare, "captions": captions}[command](**args)
         print(json.dumps(result, ensure_ascii=False))
         return 0
     except (ValueError, RuntimeError) as error:
