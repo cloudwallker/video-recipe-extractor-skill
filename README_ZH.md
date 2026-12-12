@@ -269,3 +269,5 @@ python -m unittest discover -s tests -v
 ```console
 python scripts/prepare_video.py captions captions.srt --duration 120 --query salt
 ```
+
+使用 `--query 盐 --context 1` 可带上匹配字幕的前后各一条。搜索会核对滚动字幕原文，保留食材与用量的对应关系。重叠区间按时间顺序合并去重。

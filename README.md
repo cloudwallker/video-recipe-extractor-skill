@@ -267,3 +267,5 @@ Search local subtitles for a recipe step and keep the original segment ID and ti
 ```console
 python scripts/prepare_video.py captions captions.srt --duration 120 --query salt
 ```
+
+Use `--query salt --context 1` to include the preceding and following cues. Search checks the original rolling caption for quantities. Overlapping matches return each cue once in timestamp order.

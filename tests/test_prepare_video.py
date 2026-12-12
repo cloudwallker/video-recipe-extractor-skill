@@ -70,6 +70,20 @@ class ScriptTests(TestHelpers, unittest.TestCase):
         self.assertEqual(json.loads(self.cli(*command, "--query", "pepper").stdout)["segments"], [])
         self.assertNotEqual(self.cli("captions", file, "--duration", "nan").returncode, 0)
 
+    def test_search_includes_original_rolling_measurement_and_merges_windows(self):
+        file = self.subtitles("WEBVTT\n\n00:00.000 --> 00:02.000\n盐一勺\n\n"
+                              "00:01.000 --> 00:03.000\n一勺生抽\n\n"
+                              "00:03.000 --> 00:04.000\n搅匀\n")
+        command = ("captions", file, "--duration", "4")
+        rows = json.loads(self.cli(*command, "--query", "一勺生抽").stdout)["segments"]
+        self.assertEqual([row["id"] for row in rows], ["s002"])
+        self.assertEqual(rows[0]["raw_text"], "一勺生抽")
+        result = self.cli(*command, "--query", "一勺", "--context", "1")
+        self.assertEqual([r["id"] for r in json.loads(result.stdout)["segments"]],
+                         ["s001", "s002", "s003"])
+        self.assertNotEqual(self.cli(*command, "--query", "盐", "--context", "-1").returncode, 0)
+        self.assertNotEqual(self.cli(*command, "--context", "1").returncode, 0)
+
     def test_srt_preserves_timestamps_and_removes_html(self):
         target = self.subtitles("1\n00:00:00,125 --> 00:00:01,250\n<b>切成小块</b> &amp; 拌匀\n",
                                 "captions.srt")

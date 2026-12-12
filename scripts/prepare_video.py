@@ -178,15 +178,26 @@ def parse_subtitles(path, duration):
     return segments
 
 
-def captions(subtitles, duration, query=None):
+def captions(subtitles, duration, query=None, context=0):
     if not math.isfinite(duration) or duration <= 0:
         raise ValueError("视频时长须为有限正数。")
+    if context < 0 or (context and query is None):
+        raise ValueError("上下文行数须非负，并与搜索词一起使用。")
     segments = parse_subtitles(subtitles, duration)
     if query is not None:
         keyword = query.strip().casefold()
         if not keyword:
             raise ValueError("搜索词不能为空。")
-        segments = [row for row in segments if keyword in row["text"].casefold()]
+        # Search the original rolling cue so a repeated quantity stays attached
+        # to the ingredient. Merge overlapping windows before copying results.
+        selected = []
+        stop = 0
+        for index, row in enumerate(segments):
+            if keyword in row.get("raw_text", row["text"]).casefold():
+                start = max(stop, index - context)
+                stop = min(len(segments), index + context + 1)
+                selected.extend(segments[start:stop])
+        segments = selected
     return {"segments": segments}
 
 
@@ -342,6 +353,7 @@ def main(argv=None):
     reader = commands.add_parser("captions", help="按关键词查找字幕证据和原始时间戳")
     reader.add_argument("subtitles", type=Path)
     reader.add_argument("--duration", type=float, required=True, help="原视频时长，单位秒")
+    reader.add_argument("--context", type=int, default=0, help="附带每次匹配前后的字幕条数")
     reader.add_argument("--query", help="忽略大小写的字幕片段关键词")
     downloader = commands.add_parser("fetch", help="下载单个公开视频及独立字幕，不读取浏览器会话")
     downloader.add_argument("url")
