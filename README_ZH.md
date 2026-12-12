@@ -264,6 +264,16 @@ python -m unittest discover -s tests -v
 
 <div align="right"><a href="#readme-top">↑ 回到顶部</a></div>
 
+按关键词定位菜谱步骤的原始字幕、证据编号和时间戳。时长单位为秒。
+
+```console
+python scripts/prepare_video.py captions captions.srt --duration 120 --query salt
+```
+
+使用 `--query 盐 --context 1` 可带上匹配字幕的前后各一条。搜索会核对滚动字幕原文，保留食材与用量的对应关系。重叠区间按时间顺序合并去重。
+
+在 `captions` 后加 `--from-sec 30 --to-sec 45`，可聚焦第 30 至 45 秒的烹饪步骤。仅保留与该区间重叠的字幕，前后文也限制在此范围，保留原始时间戳和证据编号。可单独指定起点或终点。
+
 ## 命令行用法
 
 运行 `python scripts/render_recipe.py recipe.json --evidence evidence.json --markdown`，直接把带证据的 Markdown 菜谱输出到终端，可重定向保存。

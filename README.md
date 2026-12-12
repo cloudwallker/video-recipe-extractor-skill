@@ -262,6 +262,16 @@ Original code and skill documentation are released under the [MIT License](LICEN
 
 <div align="right"><a href="#readme-top">↑ Back to top</a></div>
 
+Search local subtitles for a recipe step and keep the original segment ID and timestamp. Use the video duration in seconds.
+
+```console
+python scripts/prepare_video.py captions captions.srt --duration 120 --query salt
+```
+
+Use `--query salt --context 1` to include the preceding and following cues. Search checks the original rolling caption for quantities. Overlapping matches return each cue once in timestamp order.
+
+Limit a `captions` search to a cooking step with `--from-sec 30 --to-sec 45`. Only cues that overlap [30, 45) are returned, including context. Original timestamps and evidence IDs stay intact. Either bound may be omitted.
+
 ## Command-line usage
 
 Run `python scripts/render_recipe.py recipe.json --evidence evidence.json --markdown` to print the validated recipe to stdout without rendering an image or selecting a font.
