@@ -178,12 +178,17 @@ def parse_subtitles(path, duration):
     return segments
 
 
-def captions(subtitles, duration, query=None, context=0):
+def captions(subtitles, duration, query=None, context=0, from_sec=0.0, to_sec=None):
     if not math.isfinite(duration) or duration <= 0:
         raise ValueError("视频时长须为有限正数。")
     if context < 0 or (context and query is None):
         raise ValueError("上下文行数须非负，并与搜索词一起使用。")
+    until = duration if to_sec is None else to_sec
+    if not (0 <= from_sec < until <= duration):
+        raise ValueError("字幕范围应满足 0 ≤ 起点 < 终点 ≤ 视频时长。")
     segments = parse_subtitles(subtitles, duration)
+    # Filter after parsing so the original IDs and rolling-caption context survive.
+    segments = [row for row in segments if row["end"] > from_sec and row["start"] < until]
     if query is not None:
         keyword = query.strip().casefold()
         if not keyword:
@@ -353,6 +358,8 @@ def main(argv=None):
     reader = commands.add_parser("captions", help="按关键词查找字幕证据和原始时间戳")
     reader.add_argument("subtitles", type=Path)
     reader.add_argument("--duration", type=float, required=True, help="原视频时长，单位秒")
+    reader.add_argument("--from-sec", type=float, default=0.0, help="查找与时间范围重叠的字幕，起点为秒数")
+    reader.add_argument("--to-sec", type=float, help="时间范围的结束秒数，默认视频结尾")
     reader.add_argument("--context", type=int, default=0, help="附带每次匹配前后的字幕条数")
     reader.add_argument("--query", help="忽略大小写的字幕片段关键词")
     downloader = commands.add_parser("fetch", help="下载单个公开视频及独立字幕，不读取浏览器会话")

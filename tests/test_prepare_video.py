@@ -70,6 +70,21 @@ class ScriptTests(TestHelpers, unittest.TestCase):
         self.assertEqual(json.loads(self.cli(*command, "--query", "pepper").stdout)["segments"], [])
         self.assertNotEqual(self.cli("captions", file, "--duration", "nan").returncode, 0)
 
+    def test_caption_time_window_restricts_context_without_clipping_evidence(self):
+        file = self.subtitles("WEBVTT\n\n00:00.000 --> 00:01.000\n切菜\n\n"
+                              "00:01.000 --> 00:03.000\n加盐\n\n"
+                              "00:03.000 --> 00:04.000\n搅匀\n\n"
+                              "00:04.000 --> 00:05.000\n出锅\n")
+        cmd = ("captions", file, "--duration", "5")
+        result = self.cli(*cmd, "--from-sec", "2.5", "--to-sec", "4", "--query", "盐", "--context", "3")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = json.loads(result.stdout)["segments"]
+        self.assertEqual([(r["id"], r["start"], r["end"]) for r in rows],
+                         [("s002", 1, 3), ("s003", 3, 4)])
+        self.assertEqual(len(json.loads(self.cli(*cmd, "--to-sec", "1").stdout)["segments"]), 1)
+        for start, end in [(-1, 2), (3, 3), (4, 3), ("nan", "5"), (0, "inf"), (1, 6)]:
+            self.assertNotEqual(self.cli(*cmd, "--from-sec", start, "--to-sec", end).returncode, 0)
+
     def test_search_includes_original_rolling_measurement_and_merges_windows(self):
         file = self.subtitles("WEBVTT\n\n00:00.000 --> 00:02.000\n盐一勺\n\n"
                               "00:01.000 --> 00:03.000\n一勺生抽\n\n"

@@ -269,3 +269,5 @@ python scripts/prepare_video.py captions captions.srt --duration 120 --query sal
 ```
 
 Use `--query salt --context 1` to include the preceding and following cues. Search checks the original rolling caption for quantities. Overlapping matches return each cue once in timestamp order.
+
+Limit a `captions` search to a cooking step with `--from-sec 30 --to-sec 45`. Only cues that overlap [30, 45) are returned, including context. Original timestamps and evidence IDs stay intact. Either bound may be omitted.
