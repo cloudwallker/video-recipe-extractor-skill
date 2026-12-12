@@ -233,7 +233,9 @@ def main():
     parser = SafeArgumentParser(description='一张真实视频主图，下方排列中文菜谱步骤')
     parser.add_argument('recipe')
     parser.add_argument('--evidence', required=True)
-    parser.add_argument('--out', required=True)
+    output = parser.add_mutually_exclusive_group(required=True)
+    output.add_argument('--out')
+    output.add_argument('--markdown', action='store_true', help='校验证据并将 Markdown 菜谱输出到终端')
     parser.add_argument('--width', type=int, default=1440)
     parser.add_argument('--font')
     parser.add_argument('--font-size', type=int)
@@ -241,6 +243,11 @@ def main():
     parser.add_argument('--band-center', type=float, default=0.85)
     try:
         args = parser.parse_args()
+        if args.markdown:
+            recipe = read_json(args.recipe)
+            refs = validate(recipe, read_json(args.evidence))
+            print(markdown(recipe, refs), end='')
+            return 0
         result = render(args.recipe, args.evidence, args.out, args.width,
                         args.font, args.font_size, args.hero_bottom, args.band_center)
         print(json.dumps({'status': 'rendered', 'width': result['width'],
