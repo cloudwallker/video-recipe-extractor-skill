@@ -190,15 +190,17 @@ def captions(subtitles, duration, query=None, context=0, from_sec=0.0, to_sec=No
     # Filter after parsing so the original IDs and rolling-caption context survive.
     segments = [row for row in segments if row["end"] > from_sec and row["start"] < until]
     if query is not None:
-        keyword = query.strip().casefold()
-        if not keyword:
+        queries = [query] if isinstance(query, str) else query
+        keywords = tuple(dict.fromkeys(value.strip().casefold() for value in queries))
+        if not keywords or not all(keywords):
             raise ValueError("搜索词不能为空。")
         # Search the original rolling cue so a repeated quantity stays attached
         # to the ingredient. Merge overlapping windows before copying results.
         selected = []
         stop = 0
         for index, row in enumerate(segments):
-            if keyword in row.get("raw_text", row["text"]).casefold():
+            text = row.get("raw_text", row["text"]).casefold()
+            if any(keyword in text for keyword in keywords):
                 start = max(stop, index - context)
                 stop = min(len(segments), index + context + 1)
                 selected.extend(segments[start:stop])
@@ -361,7 +363,7 @@ def main(argv=None):
     reader.add_argument("--from-sec", type=float, default=0.0, help="查找与时间范围重叠的字幕，起点为秒数")
     reader.add_argument("--to-sec", type=float, help="时间范围的结束秒数，默认视频结尾")
     reader.add_argument("--context", type=int, default=0, help="附带每次匹配前后的字幕条数")
-    reader.add_argument("--query", help="忽略大小写的字幕片段关键词")
+    reader.add_argument("--query", action="append", help="可重复指定关键词，忽略大小写，匹配任一关键词")
     downloader = commands.add_parser("fetch", help="下载单个公开视频及独立字幕，不读取浏览器会话")
     downloader.add_argument("url")
     downloader.add_argument("--out-dir", required=True, type=Path)

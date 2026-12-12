@@ -277,3 +277,9 @@ python scripts/prepare_video.py captions captions.srt --duration 120 --query sal
 ## 命令行用法
 
 运行 `python scripts/render_recipe.py recipe.json --evidence evidence.json --markdown`，直接把带证据的 Markdown 菜谱输出到终端，可重定向保存。
+
+可重复传入 `--query`，一次读取字幕，查找任一食材。重叠的上下文只保留一次，按原时间顺序输出。空关键词会报错。
+
+```console
+python scripts/prepare_video.py captions captions.srt --duration 120 --query salt --query pepper --context 1
+```

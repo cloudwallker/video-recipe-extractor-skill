@@ -59,6 +59,15 @@ class ScriptTests(TestHelpers, unittest.TestCase):
         self.assertIsInstance(data["dependencies"]["faster_whisper"], bool)
         self.assertNotIn(str(Path(sys.executable).parent), result.stdout)
 
+    def test_any_ingredient_query_merges_context_and_validates_every_keyword(self):
+        file = self.subtitles("1\n00:00:00,000 --> 00:00:01,000\nSalt\n\n"
+                              "2\n00:00:01,000 --> 00:00:02,000\nmix\n\n"
+                              "3\n00:00:02,000 --> 00:00:03,000\nPepper\n", "sample.srt")
+        args = ["captions", file, "--duration", "3", "--query", "PEPPER", "--query", "salt"]
+        self.assertEqual([s["id"] for s in json.loads(self.cli(*args).stdout)["segments"]], ["s001", "s003"])
+        self.assertEqual(len(json.loads(self.cli(*args, "--context", "1").stdout)["segments"]), 3)
+        self.assertNotEqual(self.cli(*args, "--query", " ").returncode, 0)
+
     def test_caption_search_preserves_evidence_ids_and_timestamps(self):
         file = self.subtitles("1\n00:00:00,000 --> 00:00:01,000\nChop\n\n"
                               "2\n00:00:01,000 --> 00:00:02,000\nAdd SALT\n", "sample.srt")

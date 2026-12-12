@@ -275,3 +275,9 @@ Limit a `captions` search to a cooking step with `--from-sec 30 --to-sec 45`. On
 ## Command-line usage
 
 Run `python scripts/render_recipe.py recipe.json --evidence evidence.json --markdown` to print the validated recipe to stdout without rendering an image or selecting a font.
+
+Repeat `--query` to find any of several ingredients in one subtitle pass. Overlapping context is emitted once, in timestamp order. Blank queries are rejected.
+
+```console
+python scripts/prepare_video.py captions captions.srt --duration 120 --query salt --query pepper --context 1
+```
